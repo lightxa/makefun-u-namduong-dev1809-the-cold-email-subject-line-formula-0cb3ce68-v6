@@ -1,32 +1,31 @@
-"""Write one reusable cold email subject line formula plus a filled example."""
+"""Cold email subject line formula entry."""
 
-import os
+from pathlib import Path
 
-LINES = [
-    "Formula: [Added capacity] at [Company]: fill [number + unfilled slots] in [days] without [expensive workaround]?",
-    "Example: 2 new chairs at BrightSmile Dental: fill 18 hygiene gaps in 14 days without agency fees?",
-]
+FORMULA = (
+    "Formula: [Added capacity] at [Company]: fill "
+    "[number + unfilled slots] in [days] without [expensive workaround]?"
+)
+EXAMPLE = (
+    "Example: 2 new chairs at BrightSmile Dental: fill 18 hygiene gaps "
+    "in 14 days without agency fees?"
+)
+ENTRY = FORMULA + "\n" + EXAMPLE
+
+
+def validate(entry: str) -> None:
+    if len(entry.split()) >= 40 or len(entry) > 280:
+        raise ValueError("Formula and example must stay under 40 words and 280 characters")
+    if not entry.startswith("Formula:") or "\nExample:" not in entry:
+        raise ValueError("Entry needs a formula line and an example line")
 
 
 def main() -> None:
-    text = "\n".join(LINES) + "\n"
-    words = len(text.split())
-    chars = len(text.rstrip("\n"))
-    assert words < 40, f"Entry must be under 40 words, got {words}"
-    assert chars <= 280, f"Entry must be at most 280 characters, got {chars}"
-
-    if os.path.isdir("/output"):
-        output_path = "/output/entry.txt"
-    else:
-        os.makedirs("output", exist_ok=True)
-        output_path = os.path.join("output", "entry.txt")
-
-    with open(output_path, "w", encoding="utf-8") as handle:
-        handle.write(text)
-
-    print(text, end="")
-    print(f"Words: {words}")
-    print(f"Characters: {chars}")
+    validate(ENTRY)
+    output_dir = Path("/output")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
+    print(len(ENTRY.split()), len(ENTRY))
 
 
 if __name__ == "__main__":
